@@ -13,26 +13,26 @@
   "categories": ["games", "entertainment", "puzzle"],
   "icons": [
     {
-      "src": "/SiteIcon.png",
+      "src": "/icons/brand/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/SiteIcon.png",
+      "src": "/icons/brand/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
       "src": "/SiteIcon.png",
-      "sizes": "512x512",
+      "sizes": "240x240",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "/SiteIcon.png",
-      "sizes": "512x512",
+      "sizes": "240x240",
       "type": "image/png",
       "purpose": "maskable"
     }

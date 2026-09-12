@@ -2,8 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/SiteIcon.png" />
-    <link rel="apple-touch-icon" href="/SiteIcon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/brand/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="240x240" href="/SiteIcon.png" />
+    <link rel="apple-touch-icon" href="/icons/brand/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
 
     <meta
@@ -84,6 +86,17 @@
       content="https://personadle.vercel.app/SiteIcon.png"
     />
     <meta name="twitter:image:alt" content="Personadle - Persona Puzzle Game" />
+
+    <!-- JSON-LD Structured Data: site name (per Google's site-name guidance) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Personadle",
+        "alternateName": "Persona Wordle Game",
+        "url": "https://personadle.vercel.app/"
+      }
+    </script>
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
