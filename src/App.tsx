@@ -10,6 +10,7 @@ import {
   HelpCircle,
   Lock,
   AlertTriangle,
+  Newspaper,
 } from "lucide-react";
 import GameBoard from "./components/GameBoard";
 import PersonaInfo from "./components/PersonaInfo";
@@ -80,11 +81,6 @@ function App() {
 
   const attempts = guesses.length;
   const anyModalOpen = showModal || showStats || showCompendium || showHowTo;
-
-  const validNames = useMemo(
-    () => new Set(personas.map((p) => normalizeName(p.name))),
-    [personas]
-  );
 
   const showToast = (message: string) => {
     setToast(message);
@@ -183,11 +179,6 @@ function App() {
         showToast(`The name is ${currentPersona.name.length} characters long`);
         return;
       }
-      if (!validNames.has(normalizeName(guess))) {
-        showToast("Not a Persona name");
-        return;
-      }
-
       updateProgressiveHint(currentPersona, attempts + 1);
 
       const nextAttempts = attempts + 1;
@@ -215,7 +206,7 @@ function App() {
 
       setCurrentGuess("");
     },
-    [currentPersona, gameStatus, validNames, attempts, mode, day, recordGame]
+    [currentPersona, gameStatus, attempts, mode, day, recordGame]
   );
 
   // Aggiunge un carattere auto-riempiendo gli spazi del nome (es. "Black Frost")
@@ -465,6 +456,12 @@ function App() {
             >
               <HelpCircle size={14} />
             </button>
+            <a
+              href="/blog/index.html"
+              className="flex items-center gap-2 header-btn font-barlow font-black py-2 px-4 rounded-lg border-2 border-brand text-brand text-sm tracking-widest"
+            >
+              <Newspaper size={14} /> BLOG
+            </a>
             {stats.currentStreak > 0 && (
               <div
                 className="flex items-center gap-1.5 font-barlow font-black py-2 px-4 rounded-full text-white text-sm tracking-widest border-2"

@@ -60,7 +60,8 @@ const HowToPlayModal = ({ isOpen, onClose }: HowToPlayModalProps) => {
         <div className="px-6 pb-6 space-y-4 font-barlow text-gray-300 text-sm leading-relaxed">
           <p>
             Guess the daily <span className="text-brand font-bold">Persona</span> in 6
-            tries. Type a Persona name and press Enter — only real Persona names count.
+            tries. Type a name of the right length and press Enter — it doesn't have to
+            be a real Persona to count as a try.
           </p>
           <div>
             <p className="mb-2">After each guess, the tiles show how close you are:</p>
