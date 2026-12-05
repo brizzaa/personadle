@@ -710,6 +710,14 @@ function App() {
                 If you want to contribute feel free to copy the repo and send a
                 PR!
               </div>
+              <div>
+                <a
+                  href="/privacy.html"
+                  className="underline hover:text-red-600 transition-colors font-semibold"
+                >
+                  Privacy
+                </a>
+              </div>
             </div>
           </div>
         </div>
