@@ -3,6 +3,31 @@ import { useModal } from "../hooks/useModal";
 import { BookOpen, Lock, X, ChevronLeft, Swords, ShieldCheck } from "lucide-react";
 import type { Persona } from "../types/Persona";
 import PersonaImage from "./PersonaImage";
+import { proxiedImageUrl } from "../utils/imageProxy";
+
+// Miniatura della griglia: solo dal proxy di DuckDuckGo, caricata quando entra
+// in vista; se il proxy non risponde resta una scritta sobria, niente immagine finta.
+const CompendiumThumb = ({ persona }: { persona: Persona }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span className="font-barlow text-xs text-gray-400 tracking-wide text-center">
+        Image unavailable
+      </span>
+    );
+  }
+  return (
+    <img
+      src={proxiedImageUrl(persona.image)}
+      alt={persona.name}
+      referrerPolicy="no-referrer"
+      className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-110"
+      style={{ filter: "saturate(0) brightness(1.1)" }}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
 interface CompendiumModalProps {
   personas: Persona[];
@@ -132,16 +157,7 @@ const CompendiumModal = ({
                       <>
                         {/* immagine */}
                         <div className="flex-1 flex items-center justify-center p-1 relative overflow-hidden">
-                          <img
-                            src={persona.image}
-                            alt={persona.name}
-                            className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-110"
-                            style={{ filter: "saturate(0) brightness(1.1)" }}
-                            loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = "none";
-                            }}
-                          />
+                          <CompendiumThumb persona={persona} />
                           {/* overlay giallo P4G al hover */}
                           <div
                             className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-200"

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { proxiedImageUrl } from "../utils/imageProxy";
 
 interface PersonaImageProps {
   src: string;
@@ -9,6 +10,10 @@ interface PersonaImageProps {
   style?: React.CSSProperties;
 }
 
+type LoadState = "loading" | "loaded" | "error";
+
+// Un solo tentativo, dal proxy di DuckDuckGo: niente catena di riserva verso
+// altri servizi o verso l'host originale. Se fallisce: "Image not available".
 const PersonaImage: React.FC<PersonaImageProps> = ({
   src,
   alt,
@@ -17,73 +22,19 @@ const PersonaImage: React.FC<PersonaImageProps> = ({
   onError,
   style,
 }) => {
-  const [currentSrc, setCurrentSrc] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const proxied = src ? proxiedImageUrl(src) : "";
+  // Lo stato è legato all'URL: quando cambia la Persona si riparte da "loading".
+  const [status, setStatus] = useState<{ url: string; state: LoadState }>({
+    url: proxied,
+    state: "loading",
+  });
+  const state: LoadState = !proxied
+    ? "error"
+    : status.url === proxied
+      ? status.state
+      : "loading";
 
-  const getProxyUrls = (originalUrl: string): string[] => {
-    try {
-      const encodedUrl = encodeURIComponent(originalUrl);
-      const url = new URL(originalUrl);
-      const hostnamePath = encodeURIComponent(url.hostname + url.pathname);
-
-      return [
-        `https://proxy.duckduckgo.com/iu/?u=${encodedUrl}`,
-        `https://cdn.statically.io/img/${url.hostname}${url.pathname}`,
-        `https://images.weserv.nl/?url=${hostnamePath}`,
-        `https://corsproxy.io/?${encodedUrl}`,
-        `https://api.allorigins.win/raw?url=${encodedUrl}`,
-        originalUrl,
-      ];
-    } catch {
-      return [originalUrl];
-    }
-  };
-
-  useEffect(() => {
-    const loadImage = async () => {
-      if (!src) return;
-
-      setIsLoading(true);
-      setHasError(false);
-
-      const urls = getProxyUrls(src);
-
-      // Fallback sequenziale: il primo proxy che risponde vince,
-      // gli altri non partono nemmeno (prima erano 6 richieste in parallelo)
-      const tryLoad = (url: string) =>
-        new Promise<boolean>((resolve) => {
-          const img = new Image();
-          const timeout = setTimeout(() => resolve(false), 5000);
-          img.onload = () => {
-            clearTimeout(timeout);
-            resolve(true);
-          };
-          img.onerror = () => {
-            clearTimeout(timeout);
-            resolve(false);
-          };
-          img.src = url;
-        });
-
-      for (const url of urls) {
-        if (await tryLoad(url)) {
-          setCurrentSrc(url);
-          setIsLoading(false);
-          onLoad?.();
-          return;
-        }
-      }
-
-      setHasError(true);
-      setIsLoading(false);
-      onError?.();
-    };
-
-    loadImage();
-  }, [src, onLoad, onError]);
-
-  if (hasError) {
+  if (state === "error") {
     return (
       <div
         className={`${className} bg-[#202020] flex items-center justify-center`}
@@ -98,7 +49,7 @@ const PersonaImage: React.FC<PersonaImageProps> = ({
 
   return (
     <div className={`${className} relative overflow-hidden`}>
-      {isLoading && (
+      {state === "loading" && (
         <div
           className="absolute inset-0 flex items-center justify-center z-10"
           style={{ backgroundColor: "#202020" }}
@@ -107,17 +58,25 @@ const PersonaImage: React.FC<PersonaImageProps> = ({
         </div>
       )}
 
-      {currentSrc && (
-        <img
-          src={currentSrc}
-          alt={alt}
-          className={`w-full h-full object-contain transition-opacity duration-200 ${
-            isLoading ? "opacity-0" : "opacity-100"
-          }`}
-          style={style}
-          loading="eager"
-        />
-      )}
+      <img
+        key={proxied}
+        src={proxied}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        className={`w-full h-full object-contain transition-opacity duration-200 ${
+          state === "loading" ? "opacity-0" : "opacity-100"
+        }`}
+        style={style}
+        loading="eager"
+        onLoad={() => {
+          setStatus({ url: proxied, state: "loaded" });
+          onLoad?.();
+        }}
+        onError={() => {
+          setStatus({ url: proxied, state: "error" });
+          onError?.();
+        }}
+      />
     </div>
   );
 };
